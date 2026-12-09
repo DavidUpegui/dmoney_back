@@ -36,7 +36,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleInUse(ResourceInUseException ex){
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
-                .body(ApiError.of(HttpStatus.CONFLICT, ex.getMessage()));
+                .body(ApiError.of(
+                        HttpStatus.CONFLICT,
+                        ex.getMessage(),
+                        ex.details().isEmpty() ? null : ex.details()
+                ));
     }
 
     @ExceptionHandler(ResourceArchivedException.class)

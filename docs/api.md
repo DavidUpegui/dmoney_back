@@ -53,7 +53,8 @@ All errors returned by `GlobalExceptionHandler` share this shape:
   "status": 400,
   "error": "Bad Request",
   "message": "Category name is required.",
-  "timestamp": "2026-10-12T14:03:00.123Z"
+  "timestamp": "2026-10-12T14:03:00.123Z",
+  "details": null
 }
 ```
 
@@ -62,8 +63,11 @@ All errors returned by `GlobalExceptionHandler` share this shape:
 | `400` | Bean-validation failure, malformed JSON, domain `ValidationException`, invalid filter UUID/type |
 | `401` | Missing/invalid token, bad login credentials |
 | `404` | Resource not found or owned by another user |
-| `409` | Duplicate resource (category name, tag name, email) |
+| `409` | Duplicate resource, archived target, or deletion of a resource still in use |
 | `500` | Unexpected error |
+
+A delete `409` for a category or subcategory in use carries
+`details.movementCount` and `details.actions` (`["archive", "merge"]`).
 
 Field-validation errors report only the **first** violation in `message`.
 

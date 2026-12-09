@@ -14,8 +14,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -72,12 +74,28 @@ class DeleteCategoryUseCaseTest {
     void cat11_rejects_delete_when_the_category_has_movements(){
         CategoryId categoryId = CategoryId.newId();
 
-        when(movementRepository.existsByUserIdAndCategoryId(userId, categoryId))
-                .thenReturn(true);
+        when(movementRepository.countByUserIdAndCategoryId(userId, categoryId))
+                .thenReturn(4L);
 
-        assertThrows(ResourceInUseException.class,
+        ResourceInUseException error = assertThrows(ResourceInUseException.class,
                 () -> useCase.execute(categoryId.value().toString()));
 
+        assertEquals(4L, error.details().get("movementCount"));
+        assertEquals(List.of("archive", "merge"), error.details().get("actions"));
         verify(repository, never()).deleteByUserIdAndId(any(UserId.class), any(CategoryId.class));
+    }
+
+    @Test
+    void cat27_reports_the_movement_count_and_actions(){
+        CategoryId categoryId = CategoryId.newId();
+
+        when(movementRepository.countByUserIdAndCategoryId(userId, categoryId))
+                .thenReturn(9L);
+
+        ResourceInUseException error = assertThrows(ResourceInUseException.class,
+                () -> useCase.execute(categoryId.value().toString()));
+
+        assertEquals(9L, error.details().get("movementCount"));
+        assertEquals(List.of("archive", "merge"), error.details().get("actions"));
     }
 }

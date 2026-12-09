@@ -10,6 +10,9 @@ import com.dmoney.dmoney.tracker.domain.movement.repository.MovementRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Map;
+
 @Service
 @RequiredArgsConstructor
 public class DeleteCategoryUseCase {
@@ -22,8 +25,16 @@ public class DeleteCategoryUseCase {
         UserId userId = authProvider.currentUserId();
         CategoryId catId = CategoryId.from(categoryId);
 
-        if(movementRepository.existsByUserIdAndCategoryId(userId, catId)){
-            throw new ResourceInUseException("Category", "it still has movements");
+        long movementCount = movementRepository.countByUserIdAndCategoryId(userId, catId);
+        if(movementCount > 0){
+            throw new ResourceInUseException(
+                    "Category",
+                    "it still has movements",
+                    Map.of(
+                            "movementCount", movementCount,
+                            "actions", List.of("archive", "merge")
+                    )
+            );
         }
 
         boolean deleted = categoryRepository.deleteByUserIdAndId(userId, catId);

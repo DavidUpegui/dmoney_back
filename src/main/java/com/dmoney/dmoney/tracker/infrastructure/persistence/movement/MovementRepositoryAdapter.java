@@ -59,6 +59,16 @@ public class MovementRepositoryAdapter implements MovementRepository {
     }
 
     @Override
+    public long countByUserIdAndCategoryId(UserId userId, CategoryId categoryId) {
+        return jpaRepo.countByUserIdAndCatId(userId.value(), categoryId.value());
+    }
+
+    @Override
+    public long countByUserIdAndSubcategoryId(UserId userId, SubcategoryId subcategoryId) {
+        return jpaRepo.countByUserIdAndSubcatId(userId.value(), subcategoryId.value());
+    }
+
+    @Override
     public int reassignCategory(
             UserId userId,
             CategoryId sourceCategoryId,

@@ -337,6 +337,24 @@ class CategoryControllerTest {
         }
 
         @Test
+        void cat27_returns_the_movement_count_and_actions() throws Exception{
+            doThrow(new ResourceInUseException(
+                    "Category",
+                    "it still has movements",
+                    java.util.Map.of(
+                            "movementCount", 4L,
+                            "actions", java.util.List.of("archive", "merge")
+                    )
+            )).when(deleteCategoryUseCase).execute("1");
+
+            mockMvc.perform(delete("/api/categories/1"))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.details.movementCount").value(4))
+                    .andExpect(jsonPath("$.details.actions[0]").value("archive"))
+                    .andExpect(jsonPath("$.details.actions[1]").value("merge"));
+        }
+
+        @Test
         void should_return_500_when_unexpected_error_occurs() throws Exception {
 
             doThrow(new RuntimeException("Unexpected error"))
