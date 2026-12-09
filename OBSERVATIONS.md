@@ -12,8 +12,3 @@ spec's "Out of Scope", not here.
   category/subcategory (or a dedicated "move movements" step) so the user picks
   where the movements go instead of being blocked. It needs a contract change
   and a matching front-end flow; see `specs/004-categories/spec.md`.
-
-## 2026-10-28
-
-- Deleting a tag leaves its rows in `movement_tags`: the join table has no FK to `tag` and nothing cleans them up.
-- Tag name uniqueness is enforced in the application only; there is no unique index on `(user_id, name)`, so concurrent creates can produce duplicates.

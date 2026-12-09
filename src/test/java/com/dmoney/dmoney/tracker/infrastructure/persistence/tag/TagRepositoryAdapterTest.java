@@ -1,5 +1,6 @@
 package com.dmoney.dmoney.tracker.infrastructure.persistence.tag;
 
+import com.dmoney.dmoney.shared.domain.exceptions.ResourceAlreadyExistsException;
 import com.dmoney.dmoney.shared.domain.models.UserId;
 import com.dmoney.dmoney.tracker.domain.tag.model.Tag;
 import com.dmoney.dmoney.tracker.domain.tag.model.TagDescription;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -50,6 +52,22 @@ class TagRepositoryAdapterTest {
             assertEquals(toCreate.id(), created.id());
             assertEquals(toCreate.name(), created.name());
             assertEquals(toCreate.description(), created.description());
+        }
+
+        @Test
+        void tag13_rejects_duplicate_name_ignoring_case_at_the_database_level(){
+            UserId userId = UserId.newId();
+            adapter.save(Tag.create(
+                    userId,
+                    TagName.from("Vacation"),
+                    TagDescription.fromNullable(null)
+            ));
+
+            assertThatThrownBy(() -> adapter.save(Tag.create(
+                    userId,
+                    TagName.from("vacation"),
+                    TagDescription.fromNullable(null)
+            ))).isInstanceOf(ResourceAlreadyExistsException.class);
         }
     }
 

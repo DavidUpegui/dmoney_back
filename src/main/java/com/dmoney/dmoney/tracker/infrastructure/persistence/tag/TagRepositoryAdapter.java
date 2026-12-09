@@ -1,11 +1,13 @@
 package com.dmoney.dmoney.tracker.infrastructure.persistence.tag;
 
+import com.dmoney.dmoney.shared.domain.exceptions.ResourceAlreadyExistsException;
 import com.dmoney.dmoney.shared.domain.models.UserId;
 import com.dmoney.dmoney.tracker.domain.tag.model.Tag;
 import com.dmoney.dmoney.tracker.domain.tag.model.TagId;
 import com.dmoney.dmoney.tracker.domain.tag.model.TagName;
 import com.dmoney.dmoney.tracker.domain.tag.repository.TagRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -20,8 +22,12 @@ public class TagRepositoryAdapter implements TagRepository {
     @Override
     public Tag save(Tag tag) {
         TagEntity toCreate = TagPersistenceMapper.toEntity(tag);
-        TagEntity created = tagJpaRepository.save(toCreate);
-        return TagPersistenceMapper.toDomain(created);
+        try {
+            TagEntity created = tagJpaRepository.saveAndFlush(toCreate);
+            return TagPersistenceMapper.toDomain(created);
+        } catch (DataIntegrityViolationException ex) {
+            throw new ResourceAlreadyExistsException("Tag", "name", tag.name().value());
+        }
     }
 
     @Override
