@@ -26,10 +26,8 @@ public class CategoryController {
     private final EditSubcategoryUseCase editSubcategoryUseCase;
     private final FindAllSubcategoriesByCategoryIdUseCase findAllSubcategoriesByCategoryIdUseCase;
     private final DeleteSubcategoryUseCase deleteSubcategoryUseCase;
-    private final ArchiveCategoryUseCase archiveCategoryUseCase;
-    private final UnarchiveCategoryUseCase unarchiveCategoryUseCase;
-    private final ArchiveSubcategoryUseCase archiveSubcategoryUseCase;
-    private final UnarchiveSubcategoryUseCase unarchiveSubcategoryUseCase;
+    private final SetCategoryArchivedUseCase setCategoryArchivedUseCase;
+    private final SetSubcategoryArchivedUseCase setSubcategoryArchivedUseCase;
 
     @PostMapping
     public ResponseEntity<CategoryResult> createCategory(
@@ -166,12 +164,12 @@ public class CategoryController {
 
     @PostMapping("/{id}/archive")
     public ResponseEntity<CategoryResult> archiveCategory(@PathVariable String id){
-        return ResponseEntity.ok(archiveCategoryUseCase.execute(id));
+        return ResponseEntity.ok(setCategoryArchivedUseCase.execute(id, true));
     }
 
     @PostMapping("/{id}/unarchive")
     public ResponseEntity<CategoryResult> unarchiveCategory(@PathVariable String id){
-        return ResponseEntity.ok(unarchiveCategoryUseCase.execute(id));
+        return ResponseEntity.ok(setCategoryArchivedUseCase.execute(id, false));
     }
 
     @PostMapping("/{categoryId}/subcategories/{subcategoryId}/archive")
@@ -179,7 +177,9 @@ public class CategoryController {
             @PathVariable String categoryId,
             @PathVariable String subcategoryId
     ){
-        return ResponseEntity.ok(archiveSubcategoryUseCase.execute(categoryId, subcategoryId));
+        return ResponseEntity.ok(
+                setSubcategoryArchivedUseCase.execute(categoryId, subcategoryId, true)
+        );
     }
 
     @PostMapping("/{categoryId}/subcategories/{subcategoryId}/unarchive")
@@ -187,6 +187,8 @@ public class CategoryController {
             @PathVariable String categoryId,
             @PathVariable String subcategoryId
     ){
-        return ResponseEntity.ok(unarchiveSubcategoryUseCase.execute(categoryId, subcategoryId));
+        return ResponseEntity.ok(
+                setSubcategoryArchivedUseCase.execute(categoryId, subcategoryId, false)
+        );
     }
 }

@@ -70,16 +70,10 @@ class CategoryControllerTest {
     private DeleteSubcategoryUseCase deleteSubcategoryUseCase;
 
     @MockBean
-    private ArchiveCategoryUseCase archiveCategoryUseCase;
+    private SetCategoryArchivedUseCase setCategoryArchivedUseCase;
 
     @MockBean
-    private UnarchiveCategoryUseCase unarchiveCategoryUseCase;
-
-    @MockBean
-    private ArchiveSubcategoryUseCase archiveSubcategoryUseCase;
-
-    @MockBean
-    private UnarchiveSubcategoryUseCase unarchiveSubcategoryUseCase;
+    private SetSubcategoryArchivedUseCase setSubcategoryArchivedUseCase;
 
     @Nested
     class CreateCategoryControllerTests {
@@ -1174,7 +1168,7 @@ class CategoryControllerTest {
 
         @Test
         void cat24_archives_a_category() throws Exception {
-            when(archiveCategoryUseCase.execute("1"))
+            when(setCategoryArchivedUseCase.execute("1", true))
                     .thenReturn(new CategoryResult(
                             "1", "Tech", "Tech", "INCOME", null, null, archivedAt));
 
@@ -1182,12 +1176,12 @@ class CategoryControllerTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.archivedAt").value("2026-12-08T10:15:30Z"));
 
-            verify(archiveCategoryUseCase).execute("1");
+            verify(setCategoryArchivedUseCase).execute("1", true);
         }
 
         @Test
         void cat24_unarchives_a_category() throws Exception {
-            when(unarchiveCategoryUseCase.execute("1"))
+            when(setCategoryArchivedUseCase.execute("1", false))
                     .thenReturn(new CategoryResult(
                             "1", "Tech", "Tech", "INCOME", null, null, null));
 
@@ -1195,12 +1189,12 @@ class CategoryControllerTest {
                     .andExpect(status().isOk())
                     .andExpect(content().string(containsString("\"archivedAt\":null")));
 
-            verify(unarchiveCategoryUseCase).execute("1");
+            verify(setCategoryArchivedUseCase).execute("1", false);
         }
 
         @Test
         void cat24_archives_a_subcategory() throws Exception {
-            when(archiveSubcategoryUseCase.execute("1", "2"))
+            when(setSubcategoryArchivedUseCase.execute("1", "2", true))
                     .thenReturn(new SubcategoryResult(
                             "1", "2", "Groceries", "Groceries", null, null, archivedAt));
 
@@ -1208,12 +1202,12 @@ class CategoryControllerTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.archivedAt").value("2026-12-08T10:15:30Z"));
 
-            verify(archiveSubcategoryUseCase).execute("1", "2");
+            verify(setSubcategoryArchivedUseCase).execute("1", "2", true);
         }
 
         @Test
         void cat24_unarchives_a_subcategory() throws Exception {
-            when(unarchiveSubcategoryUseCase.execute("1", "2"))
+            when(setSubcategoryArchivedUseCase.execute("1", "2", false))
                     .thenReturn(new SubcategoryResult(
                             "1", "2", "Groceries", "Groceries", null, null, null));
 
@@ -1221,7 +1215,22 @@ class CategoryControllerTest {
                     .andExpect(status().isOk())
                     .andExpect(content().string(containsString("\"archivedAt\":null")));
 
-            verify(unarchiveSubcategoryUseCase).execute("1", "2");
+            verify(setSubcategoryArchivedUseCase).execute("1", "2", false);
+        }
+
+        @Test
+        void cat24_maps_an_archived_resource_to_409() throws Exception {
+            when(addSubcategoryUseCase.execute(any()))
+                    .thenThrow(new com.dmoney.dmoney.shared.domain.exceptions.ResourceArchivedException(
+                            "Category"
+                    ));
+
+            mockMvc.perform(post("/api/categories/1/subcategories")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    { "name": "Groceries" }
+                                    """))
+                    .andExpect(status().isConflict());
         }
     }
 
