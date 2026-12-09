@@ -17,4 +17,16 @@ public interface MovementRepository {
     boolean deleteByUserIdAndId(UserId userId, MovementId id);
     boolean existsByUserIdAndCategoryId(UserId userId, CategoryId categoryId);
     boolean existsByUserIdAndSubcategoryId(UserId userId, SubcategoryId subcategoryId);
+    int reassignCategory(
+            UserId userId,
+            CategoryId sourceCategoryId,
+            CategoryId targetCategoryId,
+            SubcategoryId targetSubcategoryId
+    );
+    int reassignSubcategory(
+            UserId userId,
+            CategoryId categoryId,
+            SubcategoryId sourceSubcategoryId,
+            SubcategoryId targetSubcategoryId
+    );
 }

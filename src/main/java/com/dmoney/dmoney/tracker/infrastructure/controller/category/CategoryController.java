@@ -2,6 +2,8 @@ package com.dmoney.dmoney.tracker.infrastructure.controller.category;
 
 import com.dmoney.dmoney.tracker.application.category.commands.*;
 import com.dmoney.dmoney.tracker.application.category.result.CategoryResult;
+import com.dmoney.dmoney.tracker.application.category.result.MergeCategoryResult;
+import com.dmoney.dmoney.tracker.application.category.result.MergeSubcategoryResult;
 import com.dmoney.dmoney.tracker.application.category.result.SubcategoryResult;
 import com.dmoney.dmoney.tracker.application.category.usecase.*;
 import com.dmoney.dmoney.tracker.infrastructure.controller.category.dto.*;
@@ -28,6 +30,8 @@ public class CategoryController {
     private final DeleteSubcategoryUseCase deleteSubcategoryUseCase;
     private final SetCategoryArchivedUseCase setCategoryArchivedUseCase;
     private final SetSubcategoryArchivedUseCase setSubcategoryArchivedUseCase;
+    private final MergeCategoryUseCase mergeCategoryUseCase;
+    private final MergeSubcategoryUseCase mergeSubcategoryUseCase;
 
     @PostMapping
     public ResponseEntity<CategoryResult> createCategory(
@@ -190,5 +194,36 @@ public class CategoryController {
         return ResponseEntity.ok(
                 setSubcategoryArchivedUseCase.execute(categoryId, subcategoryId, false)
         );
+    }
+
+    @PostMapping("/{sourceCategoryId}/merge")
+    public ResponseEntity<MergeCategoryResult> mergeCategory(
+            @PathVariable String sourceCategoryId,
+            @RequestBody @Valid MergeCategoryRequest request
+    ){
+        MergeCategoryResult result = mergeCategoryUseCase.execute(new MergeCategoryCommand(
+                sourceCategoryId,
+                request.targetCategoryId(),
+                request.targetSubcategoryId()
+        ));
+
+        return ResponseEntity.ok(result);
+    }
+
+    @PostMapping("/{categoryId}/subcategories/{sourceSubcategoryId}/merge")
+    public ResponseEntity<MergeSubcategoryResult> mergeSubcategory(
+            @PathVariable String categoryId,
+            @PathVariable String sourceSubcategoryId,
+            @RequestBody @Valid MergeSubcategoryRequest request
+    ){
+        MergeSubcategoryResult result = mergeSubcategoryUseCase.execute(
+                new MergeSubcategoryCommand(
+                        categoryId,
+                        sourceSubcategoryId,
+                        request.targetSubcategoryId()
+                )
+        );
+
+        return ResponseEntity.ok(result);
     }
 }

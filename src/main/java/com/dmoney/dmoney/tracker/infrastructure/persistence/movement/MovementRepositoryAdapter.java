@@ -58,6 +58,36 @@ public class MovementRepositoryAdapter implements MovementRepository {
         return jpaRepo.existsByUserIdAndSubcatId(userId.value(), subcategoryId.value());
     }
 
+    @Override
+    public int reassignCategory(
+            UserId userId,
+            CategoryId sourceCategoryId,
+            CategoryId targetCategoryId,
+            SubcategoryId targetSubcategoryId
+    ) {
+        return jpaRepo.reassignCategory(
+                userId.value(),
+                sourceCategoryId.value(),
+                targetCategoryId.value(),
+                targetSubcategoryId.value()
+        );
+    }
+
+    @Override
+    public int reassignSubcategory(
+            UserId userId,
+            CategoryId categoryId,
+            SubcategoryId sourceSubcategoryId,
+            SubcategoryId targetSubcategoryId
+    ) {
+        return jpaRepo.reassignSubcategory(
+                userId.value(),
+                categoryId.value(),
+                sourceSubcategoryId.value(),
+                targetSubcategoryId.value()
+        );
+    }
+
     private Specification<MovementEntity> userOwned(UserId userId) {
         return (root, query, cb) -> cb.equal(root.get("userId"), userId.value());
     }

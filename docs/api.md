@@ -178,9 +178,16 @@ The back-end never resolves or copies the inherited value.
 | `POST` | `/api/categories/{id}/unarchive` | — | `200` Category | `401`, `404` |
 | `POST` | `/api/categories/{categoryId}/subcategories/{subcategoryId}/archive` | — | `200` Subcategory | `401`, `404` |
 | `POST` | `/api/categories/{categoryId}/subcategories/{subcategoryId}/unarchive` | — | `200` Subcategory | `401`, `404` |
+| `POST` | `/api/categories/{sourceCategoryId}/merge` | `MergeCategoryRequest` | `200` Merge result | `400`, `401`, `404`, `409` |
+| `POST` | `/api/categories/{categoryId}/subcategories/{sourceSubcategoryId}/merge` | `MergeSubcategoryRequest` | `200` Merge result | `400`, `401`, `404`, `409` |
 
 Archiving keeps the row and its history. Creating or moving a movement into an
 archived category or subcategory returns `409`.
+
+Merging moves every affected movement to the target subcategory in one
+transaction and deletes the source. A category merge requires the same type and
+a target subcategory that belongs to the target category. The response reports
+`movedMovements` (and `deletedSubcategories` for a category merge).
 
 ### Request bodies
 
