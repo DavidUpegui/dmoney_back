@@ -144,9 +144,9 @@
 - [x] **Validado** — `cat26_*` (7 tests)
 
 ## CAT27 — Structured rejection when a category or subcategory is in use
-- [ ] `movementCount` and available actions in the `409` body (`infrastructure`)
-- [ ] Apply to category and subcategory delete (`application` + `infrastructure`)
-- [ ] **Validado** — `cat27_*` (0 tests)
+- [x] `movementCount` and available actions in the `409` body (`infrastructure`)
+- [x] Apply to category and subcategory delete (`application` + `infrastructure`)
+- [x] **Validado** — `cat27_*` (4 tests)
 
 ## CAT28 — Movement/subcategory integrity in the database
 - [x] Unique `(category_id, id)` on `subcategory` and composite FK from `movement(cat_id, subcat_id)` (`Liquibase` 013)

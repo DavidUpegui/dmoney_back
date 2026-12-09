@@ -19,6 +19,10 @@ public interface MovementJpaRepository extends JpaRepository<MovementEntity, UUI
 
     boolean existsByUserIdAndSubcatId(UUID userId, UUID subcatId);
 
+    long countByUserIdAndCatId(UUID userId, UUID catId);
+
+    long countByUserIdAndSubcatId(UUID userId, UUID subcatId);
+
     @Modifying(clearAutomatically = true)
     @Transactional
     int deleteByUserIdAndId(UUID userId, UUID id);

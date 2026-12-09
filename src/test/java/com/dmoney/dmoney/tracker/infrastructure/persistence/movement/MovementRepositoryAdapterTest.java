@@ -407,5 +407,25 @@ class MovementRepositoryAdapterTest {
             assertThat(adapter.findByUserIdAndId(userId, sibling.movementId())
                     .orElseThrow().subcatId()).isEqualTo(siblingSubcategory);
         }
+
+        @Test
+        void cat27_counts_only_the_users_category_and_subcategory() {
+            UserId userId = UserId.newId();
+            UserId otherUser = UserId.newId();
+            CategoryId category = CategoryId.newId();
+            SubcategoryId subcategory = SubcategoryId.newId();
+
+            adapter.save(movement(userId, category, subcategory,
+                    MovementType.OUTCOME, "One", LocalDate.of(2026, 10, 8), Set.of()));
+            adapter.save(movement(userId, category, subcategory,
+                    MovementType.OUTCOME, "Two", LocalDate.of(2026, 10, 9), Set.of()));
+            adapter.save(movement(otherUser, category, subcategory,
+                    MovementType.OUTCOME, "Foreign", LocalDate.of(2026, 10, 10), Set.of()));
+
+            assertThat(adapter.countByUserIdAndCategoryId(userId, category)).isEqualTo(2);
+            assertThat(adapter.countByUserIdAndSubcategoryId(userId, subcategory)).isEqualTo(2);
+            assertThat(adapter.countByUserIdAndCategoryId(otherUser, category)).isEqualTo(1);
+            assertThat(adapter.countByUserIdAndSubcategoryId(otherUser, subcategory)).isEqualTo(1);
+        }
     }
 }

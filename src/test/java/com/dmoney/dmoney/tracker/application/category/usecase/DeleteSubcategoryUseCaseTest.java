@@ -17,6 +17,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -136,11 +137,40 @@ class DeleteSubcategoryUseCaseTest {
         );
 
         when(categoryLoader.load(userId, categoryId)).thenReturn(category);
-        when(movementRepository.existsByUserIdAndSubcategoryId(userId, subcategoryId))
-                .thenReturn(true);
+        when(movementRepository.countByUserIdAndSubcategoryId(userId, subcategoryId))
+                .thenReturn(6L);
 
-        assertThrows(ResourceInUseException.class, () -> useCase.execute(command));
+        ResourceInUseException error = assertThrows(
+                ResourceInUseException.class,
+                () -> useCase.execute(command)
+        );
 
+        assertEquals(6L, error.details().get("movementCount"));
+        assertEquals(List.of("archive", "merge"), error.details().get("actions"));
         verify(categoryRepository, never()).save(any());
+    }
+
+    @Test
+    void cat27_reports_the_subcategory_movement_count_and_actions(){
+        Subcategory subcategory = category.addSubcategory(
+                SubcategoryName.from("Subcategory name"),
+                SubcategoryDescription.from("Subcategory description")
+        );
+        DeleteSubcategoryCommand command = new DeleteSubcategoryCommand(
+                category.id().value().toString(),
+                subcategory.id().value().toString()
+        );
+
+        when(categoryLoader.load(userId, category.id())).thenReturn(category);
+        when(movementRepository.countByUserIdAndSubcategoryId(userId, subcategory.id()))
+                .thenReturn(2L);
+
+        ResourceInUseException error = assertThrows(
+                ResourceInUseException.class,
+                () -> useCase.execute(command)
+        );
+
+        assertEquals(2L, error.details().get("movementCount"));
+        assertEquals(List.of("archive", "merge"), error.details().get("actions"));
     }
 }
