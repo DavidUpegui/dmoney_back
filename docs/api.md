@@ -251,6 +251,9 @@ A tag belongs to the user. Tag names are unique per user, case-insensitive.
 | `PATCH` | `/api/tags/{id}` | `EditTagRequest` | `200` Tag | `400`, `401`, `404`, `409` |
 | `DELETE` | `/api/tags/{id}` | — | `204` | `401`, `404` |
 
+Deleting a tag removes it from every movement that used it; the movements
+themselves are kept.
+
 ### Request bodies
 
 `CreateTagRequest`

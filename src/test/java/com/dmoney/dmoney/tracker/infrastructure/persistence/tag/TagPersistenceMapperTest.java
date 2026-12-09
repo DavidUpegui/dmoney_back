@@ -50,6 +50,7 @@ class TagPersistenceMapperTest {
                 UUID.randomUUID(),
                 UUID.randomUUID(),
                 "Name",
+                "name",
                 "Description"
         );
 

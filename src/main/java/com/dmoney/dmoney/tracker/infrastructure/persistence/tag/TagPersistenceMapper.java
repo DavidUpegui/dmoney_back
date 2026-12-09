@@ -6,6 +6,8 @@ import com.dmoney.dmoney.tracker.domain.tag.model.TagDescription;
 import com.dmoney.dmoney.tracker.domain.tag.model.TagId;
 import com.dmoney.dmoney.tracker.domain.tag.model.TagName;
 
+import java.util.Locale;
+
 public class TagPersistenceMapper {
 
     private TagPersistenceMapper(){}
@@ -15,6 +17,7 @@ public class TagPersistenceMapper {
                 tag.id().value(),
                 tag.userId().value(),
                 tag.name().value(),
+                tag.name().value().toLowerCase(Locale.ROOT),
                 tag.description().value()
         );
     }

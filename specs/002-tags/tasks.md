@@ -64,3 +64,19 @@ The order below is the capability, not the original commit order.
 - [x] `DELETE /api/tags/{id}` → `204` (`infrastructure`)
 - [x] `404` when nothing was deleted (`infrastructure`)
 - [x] **Validado** — `tag11_*` (6 tests)
+
+## TAG12 — Deleting a tag keeps its movements
+- [x] FK `movement_tags.tag_id → tag(id)` with `ON DELETE CASCADE` (`Liquibase` 010)
+- [x] Deleting the tag removes the link, not the movement (`infrastructure`)
+- [x] **Validado** — `tag12_*` (1 test)
+
+## TAG13 — Database-enforced name uniqueness
+- [x] `name_key` column backfilled from `lower(name)` (`Liquibase` 007)
+- [x] Unique index `(user_id, name_key)` (`Liquibase` 011)
+- [x] Mapper writes `name_key`; a database violation maps to `409` (`infrastructure`)
+- [x] **Validado** — `tag13_*` (2 tests)
+
+## TAG14 — Existing tag data is consolidated
+- [x] Merge duplicate names per user and repoint `movement_tags` (`Liquibase` 008)
+- [x] Remove orphan `movement_tags` rows before the FK (`Liquibase` 009)
+- [x] **Validado** — `tag14_*` (1 test)
