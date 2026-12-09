@@ -18,7 +18,7 @@ public class Category {
     private CategoryType categoryType;
     private CategoryIcon icon;
     private CategoryColor color;
-    private OffsetDateTime archivedAt;
+    private final ArchiveState archiveState;
     private final Set<Subcategory> subcategories = new HashSet<>();
 
     private Category(
@@ -39,7 +39,7 @@ public class Category {
         this.categoryType = Objects.requireNonNull(categoryType);
         this.icon = icon;
         this.color = color;
-        this.archivedAt = archivedAt;
+        this.archiveState = new ArchiveState(archivedAt);
         this.subcategories.addAll(
                 Objects.requireNonNull(subcategories)
         );
@@ -134,17 +134,15 @@ public class Category {
     }
 
     public void archive(OffsetDateTime at){
-        if (archivedAt == null) {
-            archivedAt = Objects.requireNonNull(at);
-        }
+        archiveState.archive(at);
     }
 
     public void unarchive(){
-        archivedAt = null;
+        archiveState.unarchive();
     }
 
     public boolean isArchived(){
-        return archivedAt != null;
+        return archiveState.isArchived();
     }
 
     public void archiveSubcategory(SubcategoryId subcategoryId, OffsetDateTime at){
@@ -258,6 +256,6 @@ public class Category {
         return this.color;
     }
     public OffsetDateTime archivedAt(){
-        return this.archivedAt;
+        return archiveState.value();
     }
 }

@@ -13,7 +13,7 @@ public class Subcategory {
     private SubcategoryDescription description;
     private CategoryIcon icon;
     private CategoryColor color;
-    private OffsetDateTime archivedAt;
+    private final ArchiveState archiveState;
 
     public Subcategory(SubcategoryId id, SubcategoryName name, SubcategoryDescription description){
         this(id, name, description, null, null);
@@ -42,7 +42,7 @@ public class Subcategory {
         this.description = description;
         this.icon = icon;
         this.color = color;
-        this.archivedAt = archivedAt;
+        this.archiveState = new ArchiveState(archivedAt);
     }
 
     public void rename(SubcategoryName newName){
@@ -62,17 +62,15 @@ public class Subcategory {
     }
 
     public void archive(OffsetDateTime at) {
-        if (archivedAt == null) {
-            archivedAt = Objects.requireNonNull(at);
-        }
+        archiveState.archive(at);
     }
 
     public void unarchive() {
-        archivedAt = null;
+        archiveState.unarchive();
     }
 
     public boolean isArchived() {
-        return archivedAt != null;
+        return archiveState.isArchived();
     }
 
     public SubcategoryName name(){
@@ -96,6 +94,6 @@ public class Subcategory {
     }
 
     public OffsetDateTime archivedAt(){
-        return archivedAt;
+        return archiveState.value();
     }
 }
