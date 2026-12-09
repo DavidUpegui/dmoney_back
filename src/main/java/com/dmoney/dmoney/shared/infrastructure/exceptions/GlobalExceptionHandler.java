@@ -1,6 +1,7 @@
 package com.dmoney.dmoney.shared.infrastructure.exceptions;
 
 import com.dmoney.dmoney.shared.domain.exceptions.ResourceAlreadyExistsException;
+import com.dmoney.dmoney.shared.domain.exceptions.ResourceArchivedException;
 import com.dmoney.dmoney.shared.domain.exceptions.ResourceInUseException;
 import com.dmoney.dmoney.shared.domain.exceptions.ResourceNotFoundException;
 import com.dmoney.dmoney.shared.domain.exceptions.UnauthenticatedException;
@@ -33,6 +34,13 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ResourceInUseException.class)
     public ResponseEntity<ApiError> handleInUse(ResourceInUseException ex){
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ApiError.of(HttpStatus.CONFLICT, ex.getMessage()));
+    }
+
+    @ExceptionHandler(ResourceArchivedException.class)
+    public ResponseEntity<ApiError> handleArchived(ResourceArchivedException ex){
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(ApiError.of(HttpStatus.CONFLICT, ex.getMessage()));

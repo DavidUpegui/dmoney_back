@@ -4,13 +4,16 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+import java.time.OffsetDateTime;
 import java.util.UUID;
 
 
 @Entity
 @Table(name = "subcategory")
 @Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class SubcategoryEntity {
@@ -33,4 +36,18 @@ public class SubcategoryEntity {
 
     @Column(length = 32)
     private String color;
+
+    @Column(name = "archived_at")
+    private OffsetDateTime archivedAt;
+
+    public SubcategoryEntity(
+            UUID id,
+            String name,
+            String description,
+            CategoryEntity category,
+            String icon,
+            String color
+    ) {
+        this(id, name, description, category, icon, color, null);
+    }
 }

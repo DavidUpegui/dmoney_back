@@ -1,10 +1,12 @@
 package com.dmoney.dmoney.tracker.domain.movement.service;
 
+import com.dmoney.dmoney.shared.domain.exceptions.ResourceArchivedException;
 import com.dmoney.dmoney.shared.domain.exceptions.ResourceNotFoundException;
 import com.dmoney.dmoney.shared.domain.models.UserId;
 import com.dmoney.dmoney.tracker.domain.category.exceptions.SubcategoryDoesNotBelongToCategoryException;
 import com.dmoney.dmoney.tracker.domain.category.model.Category;
 import com.dmoney.dmoney.tracker.domain.category.model.CategoryId;
+import com.dmoney.dmoney.tracker.domain.category.model.Subcategory;
 import com.dmoney.dmoney.tracker.domain.category.model.SubcategoryId;
 import com.dmoney.dmoney.tracker.domain.category.repository.CategoryRepository;
 import com.dmoney.dmoney.tracker.domain.tag.model.TagId;
@@ -28,8 +30,19 @@ public class MovementCategorizationValidator {
         Category category = categoryRepository.findByUserIdAndId(userId, catId)
                 .orElseThrow(() -> new ResourceNotFoundException("Category", "id", catId.value().toString()));
 
-        if(category.subcategories().stream().noneMatch(s -> s.id().equals(subId))){
-            throw new SubcategoryDoesNotBelongToCategoryException(catId.value().toString(), subId.value().toString());
+        if(category.isArchived()){
+            throw new ResourceArchivedException("Category");
+        }
+
+        Subcategory subcategory = category.subcategories().stream()
+                .filter(s -> s.id().equals(subId))
+                .findFirst()
+                .orElseThrow(() -> new SubcategoryDoesNotBelongToCategoryException(
+                        catId.value().toString(), subId.value().toString()
+                ));
+
+        if(subcategory.isArchived()){
+            throw new ResourceArchivedException("Subcategory");
         }
         for (TagId tagId : tagsId) {
             if (!tagRepository.existsByUserIdAndId(userId,tagId)) {

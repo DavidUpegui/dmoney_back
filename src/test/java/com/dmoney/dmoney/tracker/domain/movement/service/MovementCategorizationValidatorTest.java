@@ -1,5 +1,6 @@
 package com.dmoney.dmoney.tracker.domain.movement.service;
 
+import com.dmoney.dmoney.shared.domain.exceptions.ResourceArchivedException;
 import com.dmoney.dmoney.shared.domain.exceptions.ResourceNotFoundException;
 import com.dmoney.dmoney.shared.domain.models.UserId;
 import com.dmoney.dmoney.tracker.domain.category.exceptions.SubcategoryDoesNotBelongToCategoryException;
@@ -100,6 +101,26 @@ class MovementCategorizationValidatorTest {
 
         assertThrows(SubcategoryDoesNotBelongToCategoryException.class, () ->
                 validator.validate(userId, category.id(), foreignSubcategoryId, Set.of()));
+    }
+
+    @Test
+    void cat24_rejects_an_archived_category(){
+        category.archive(java.time.OffsetDateTime.now());
+        when(categoryRepository.findByUserIdAndId(userId, category.id()))
+                .thenReturn(Optional.of(category));
+
+        assertThrows(ResourceArchivedException.class, () ->
+                validator.validate(userId, category.id(), subcategory.id(), Set.of()));
+    }
+
+    @Test
+    void cat24_rejects_an_archived_subcategory(){
+        subcategory.archive(java.time.OffsetDateTime.now());
+        when(categoryRepository.findByUserIdAndId(userId, category.id()))
+                .thenReturn(Optional.of(category));
+
+        assertThrows(ResourceArchivedException.class, () ->
+                validator.validate(userId, category.id(), subcategory.id(), Set.of()));
     }
 
     @Test

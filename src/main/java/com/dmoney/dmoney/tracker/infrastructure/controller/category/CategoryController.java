@@ -26,6 +26,10 @@ public class CategoryController {
     private final EditSubcategoryUseCase editSubcategoryUseCase;
     private final FindAllSubcategoriesByCategoryIdUseCase findAllSubcategoriesByCategoryIdUseCase;
     private final DeleteSubcategoryUseCase deleteSubcategoryUseCase;
+    private final ArchiveCategoryUseCase archiveCategoryUseCase;
+    private final UnarchiveCategoryUseCase unarchiveCategoryUseCase;
+    private final ArchiveSubcategoryUseCase archiveSubcategoryUseCase;
+    private final UnarchiveSubcategoryUseCase unarchiveSubcategoryUseCase;
 
     @PostMapping
     public ResponseEntity<CategoryResult> createCategory(
@@ -158,5 +162,31 @@ public class CategoryController {
         ));
 
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/archive")
+    public ResponseEntity<CategoryResult> archiveCategory(@PathVariable String id){
+        return ResponseEntity.ok(archiveCategoryUseCase.execute(id));
+    }
+
+    @PostMapping("/{id}/unarchive")
+    public ResponseEntity<CategoryResult> unarchiveCategory(@PathVariable String id){
+        return ResponseEntity.ok(unarchiveCategoryUseCase.execute(id));
+    }
+
+    @PostMapping("/{categoryId}/subcategories/{subcategoryId}/archive")
+    public ResponseEntity<SubcategoryResult> archiveSubcategory(
+            @PathVariable String categoryId,
+            @PathVariable String subcategoryId
+    ){
+        return ResponseEntity.ok(archiveSubcategoryUseCase.execute(categoryId, subcategoryId));
+    }
+
+    @PostMapping("/{categoryId}/subcategories/{subcategoryId}/unarchive")
+    public ResponseEntity<SubcategoryResult> unarchiveSubcategory(
+            @PathVariable String categoryId,
+            @PathVariable String subcategoryId
+    ){
+        return ResponseEntity.ok(unarchiveSubcategoryUseCase.execute(categoryId, subcategoryId));
     }
 }

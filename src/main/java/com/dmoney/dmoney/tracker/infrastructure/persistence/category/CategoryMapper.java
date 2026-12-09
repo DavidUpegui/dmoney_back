@@ -20,6 +20,7 @@ public final class CategoryMapper {
                 category.icon() == null ? null : category.icon().value(),
                 category.color() == null ? null : category.color().value()
         );
+        entity.setArchivedAt(category.archivedAt());
 
         category.subcategories().forEach(sub -> {
             SubcategoryEntity subcategoryEntity = new SubcategoryEntity(
@@ -28,7 +29,8 @@ public final class CategoryMapper {
                     sub.description().value(),
                     entity,
                     sub.icon() == null ? null : sub.icon().value(),
-                    sub.color() == null ? null : sub.color().value()
+                    sub.color() == null ? null : sub.color().value(),
+                    sub.archivedAt()
             );
             entity.getSubcategories().add(subcategoryEntity);
         });
@@ -43,7 +45,8 @@ public final class CategoryMapper {
                         new SubcategoryName(subEntity.getName()),
                         new SubcategoryDescription(subEntity.getDescription()),
                         CategoryIcon.fromNullable(subEntity.getIcon()),
-                        CategoryColor.fromNullable(subEntity.getColor())
+                        CategoryColor.fromNullable(subEntity.getColor()),
+                        subEntity.getArchivedAt()
                 ))
                 .collect(Collectors.toSet());
 
@@ -55,7 +58,8 @@ public final class CategoryMapper {
                 subcategorySet,
                 CategoryType.valueOf(entity.getType()),
                 CategoryIcon.fromNullable(entity.getIcon()),
-                CategoryColor.fromNullable(entity.getColor())
+                CategoryColor.fromNullable(entity.getColor()),
+                entity.getArchivedAt()
         );
     }
 }

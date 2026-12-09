@@ -1,5 +1,6 @@
 package com.dmoney.dmoney.tracker.application.category.usecase;
 
+import com.dmoney.dmoney.shared.domain.exceptions.ResourceArchivedException;
 import com.dmoney.dmoney.shared.domain.models.UserId;
 import com.dmoney.dmoney.tracker.application.category.commands.AddSubcategoryCommand;
 import com.dmoney.dmoney.tracker.application.category.helpers.CategoryLoader;
@@ -22,6 +23,10 @@ public class AddSubcategoryUseCase {
         UserId userId = authProvider.currentUserId();
         CategoryId categoryId = CategoryId.from(command.categoryId());
         Category category = categoryLoader.load(userId, categoryId);
+
+        if (category.isArchived()) {
+            throw new ResourceArchivedException("Category");
+        }
 
         Subcategory subcategoryAdded = category.addSubcategory(
                 SubcategoryName.from(command.name()),

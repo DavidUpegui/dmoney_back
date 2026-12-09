@@ -4,6 +4,7 @@ import com.dmoney.dmoney.shared.domain.exceptions.ResourceAlreadyExistsException
 import com.dmoney.dmoney.shared.domain.exceptions.ResourceNotFoundException;
 import com.dmoney.dmoney.shared.domain.models.UserId;
 
+import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Objects;
@@ -17,6 +18,7 @@ public class Category {
     private CategoryType categoryType;
     private CategoryIcon icon;
     private CategoryColor color;
+    private OffsetDateTime archivedAt;
     private final Set<Subcategory> subcategories = new HashSet<>();
 
     private Category(
@@ -27,7 +29,8 @@ public class Category {
             Set<Subcategory> subcategories,
             CategoryType categoryType,
             CategoryIcon icon,
-            CategoryColor color
+            CategoryColor color,
+            OffsetDateTime archivedAt
     ) {
         this.userId = Objects.requireNonNull(userId);
         this.id = Objects.requireNonNull(id);
@@ -36,6 +39,7 @@ public class Category {
         this.categoryType = Objects.requireNonNull(categoryType);
         this.icon = icon;
         this.color = color;
+        this.archivedAt = archivedAt;
         this.subcategories.addAll(
                 Objects.requireNonNull(subcategories)
         );
@@ -61,7 +65,8 @@ public class Category {
                 Set.of(),
                 categoryType,
                 icon,
-                color
+                color,
+                null
         );
     }
 
@@ -73,6 +78,28 @@ public class Category {
                               CategoryType categoryType,
                               CategoryIcon icon,
                               CategoryColor color){
+        return rehydrate(
+                userId,
+                categoryId,
+                name,
+                description,
+                subcategories,
+                categoryType,
+                icon,
+                color,
+                null
+        );
+    }
+
+    public static Category rehydrate(UserId userId,
+                              CategoryId categoryId,
+                              CategoryName name,
+                              CategoryDescription description,
+                              Set<Subcategory> subcategories,
+                              CategoryType categoryType,
+                              CategoryIcon icon,
+                              CategoryColor color,
+                              OffsetDateTime archivedAt){
         return new Category(
                 userId,
                 categoryId,
@@ -81,7 +108,8 @@ public class Category {
                 subcategories,
                 categoryType,
                 icon,
-                color
+                color,
+                archivedAt
         );
     }
 
@@ -103,6 +131,28 @@ public class Category {
 
     public void changeColor(CategoryColor color){
         this.color = color;
+    }
+
+    public void archive(OffsetDateTime at){
+        if (archivedAt == null) {
+            archivedAt = Objects.requireNonNull(at);
+        }
+    }
+
+    public void unarchive(){
+        archivedAt = null;
+    }
+
+    public boolean isArchived(){
+        return archivedAt != null;
+    }
+
+    public void archiveSubcategory(SubcategoryId subcategoryId, OffsetDateTime at){
+        findSubcategory(subcategoryId).archive(at);
+    }
+
+    public void unarchiveSubcategory(SubcategoryId subcategoryId){
+        findSubcategory(subcategoryId).unarchive();
     }
 
     public Subcategory addSubcategory(SubcategoryName name, SubcategoryDescription description){
@@ -163,6 +213,10 @@ public class Category {
         }
     }
 
+    public Subcategory subcategory(SubcategoryId id) {
+        return findSubcategory(id);
+    }
+
     private Subcategory findSubcategory(SubcategoryId id) {
         return subcategories.stream()
                 .filter(sc -> sc.id().equals(id))
@@ -202,5 +256,8 @@ public class Category {
     }
     public CategoryColor color(){
         return this.color;
+    }
+    public OffsetDateTime archivedAt(){
+        return this.archivedAt;
     }
 }

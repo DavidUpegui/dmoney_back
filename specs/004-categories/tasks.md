@@ -126,10 +126,10 @@
 
 ## CAT24 — Archive and restore categories and subcategories
 - [x] `archived_at` columns on `category` and `subcategory` (`Liquibase` 012)
-- [ ] Archive/unarchive commands and endpoints (`application` + `infrastructure`)
-- [ ] Exclude archived items from new movements; keep them in history (`application`)
-- [ ] `409` when creating a movement on an archived pair (`application` + `infrastructure`)
-- [ ] **Validado** — `cat24_*` (0 tests)
+- [x] Archive/unarchive commands and endpoints (`application` + `infrastructure`)
+- [x] Exclude archived items from new movements; keep them in history (`application`)
+- [x] `409` when creating a movement on an archived pair (`application` + `infrastructure`)
+- [x] **Validado** — `cat24_*` (10 tests)
 
 ## CAT25 — Merge a category into another of the same type
 - [ ] Merge command with target category and target subcategory (`application`)

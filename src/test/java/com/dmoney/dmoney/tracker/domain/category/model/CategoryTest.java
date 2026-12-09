@@ -364,4 +364,27 @@ class CategoryTest {
         assertEquals("green", subcategory.color().value());
     }
 
+    @Test
+    void cat24_archives_and_unarchives() {
+        Category category = Category.create(
+                UserId.newId(),
+                CategoryName.from("Food"),
+                CategoryDescription.from("Food"),
+                CategoryType.OUTCOME
+        );
+
+        assertFalse(category.isArchived());
+        assertNull(category.archivedAt());
+
+        category.archive(java.time.OffsetDateTime.now());
+
+        assertTrue(category.isArchived());
+        assertNotNull(category.archivedAt());
+
+        category.unarchive();
+
+        assertFalse(category.isArchived());
+        assertNull(category.archivedAt());
+    }
+
 }
