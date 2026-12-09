@@ -4,6 +4,8 @@ import com.dmoney.dmoney.auth.infrastructure.security.JwtAuthenticationFilter;
 import com.dmoney.dmoney.auth.infrastructure.security.JwtTokenParser;
 import com.dmoney.dmoney.shared.domain.exceptions.ValidationException;
 import com.dmoney.dmoney.tracker.application.category.result.CategoryResult;
+import com.dmoney.dmoney.tracker.application.category.result.MergeCategoryResult;
+import com.dmoney.dmoney.tracker.application.category.result.MergeSubcategoryResult;
 import com.dmoney.dmoney.tracker.application.category.result.SubcategoryResult;
 import com.dmoney.dmoney.shared.domain.exceptions.ResourceAlreadyExistsException;
 import com.dmoney.dmoney.shared.domain.exceptions.ResourceInUseException;
@@ -74,6 +76,12 @@ class CategoryControllerTest {
 
     @MockBean
     private SetSubcategoryArchivedUseCase setSubcategoryArchivedUseCase;
+
+    @MockBean
+    private MergeCategoryUseCase mergeCategoryUseCase;
+
+    @MockBean
+    private MergeSubcategoryUseCase mergeSubcategoryUseCase;
 
     @Nested
     class CreateCategoryControllerTests {
@@ -1216,6 +1224,62 @@ class CategoryControllerTest {
                     .andExpect(content().string(containsString("\"archivedAt\":null")));
 
             verify(setSubcategoryArchivedUseCase).execute("1", "2", false);
+        }
+
+        @Test
+        void cat25_merges_a_category() throws Exception {
+            when(mergeCategoryUseCase.execute(any()))
+                    .thenReturn(new MergeCategoryResult(7, 2));
+
+            mockMvc.perform(post("/api/categories/old/merge")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {
+                                      "targetCategoryId": "new",
+                                      "targetSubcategoryId": "sub"
+                                    }
+                                    """))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.movedMovements").value(7))
+                    .andExpect(jsonPath("$.deletedSubcategories").value(2));
+
+            verify(mergeCategoryUseCase).execute(argThat(command ->
+                    command.sourceCategoryId().equals("old") &&
+                            command.targetCategoryId().equals("new") &&
+                            command.targetSubcategoryId().equals("sub")
+            ));
+        }
+
+        @Test
+        void cat25_rejects_a_blank_merge_target() throws Exception {
+            mockMvc.perform(post("/api/categories/old/merge")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    { "targetCategoryId": " ", "targetSubcategoryId": "sub" }
+                                    """))
+                    .andExpect(status().isBadRequest());
+
+            verify(mergeCategoryUseCase, never()).execute(any());
+        }
+
+        @Test
+        void cat26_merges_a_subcategory() throws Exception {
+            when(mergeSubcategoryUseCase.execute(any()))
+                    .thenReturn(new MergeSubcategoryResult(3));
+
+            mockMvc.perform(post("/api/categories/1/subcategories/old/merge")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    { "targetSubcategoryId": "sub" }
+                                    """))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.movedMovements").value(3));
+
+            verify(mergeSubcategoryUseCase).execute(argThat(command ->
+                    command.categoryId().equals("1") &&
+                            command.sourceSubcategoryId().equals("old") &&
+                            command.targetSubcategoryId().equals("sub")
+            ));
         }
 
         @Test

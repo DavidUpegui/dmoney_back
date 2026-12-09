@@ -333,4 +333,79 @@ class MovementRepositoryAdapterTest {
             assertThat(adapter.existsByUserIdAndSubcategoryId(other, subcategoryId)).isFalse();
         }
     }
+
+    @Nested
+    class ReassignMovementRepositoryAdapterTest {
+
+        @Test
+        void cat25_reassigns_only_the_users_source_category() {
+            UserId userId = UserId.newId();
+            UserId otherUser = UserId.newId();
+            CategoryId sourceCategory = CategoryId.newId();
+            SubcategoryId sourceSubcategory = SubcategoryId.newId();
+            CategoryId targetCategory = CategoryId.newId();
+            SubcategoryId targetSubcategory = SubcategoryId.newId();
+            SubcategoryId otherSubcategory = SubcategoryId.newId();
+
+            Movement first = movement(userId, sourceCategory, sourceSubcategory,
+                    MovementType.OUTCOME, "One", LocalDate.of(2026, 10, 8), Set.of());
+            Movement second = movement(userId, sourceCategory, sourceSubcategory,
+                    MovementType.OUTCOME, "Two", LocalDate.of(2026, 10, 9), Set.of());
+            Movement untouched = movement(userId, targetCategory, otherSubcategory,
+                    MovementType.OUTCOME, "Three", LocalDate.of(2026, 10, 10), Set.of());
+            Movement foreign = movement(otherUser, sourceCategory, sourceSubcategory,
+                    MovementType.OUTCOME, "Foreign", LocalDate.of(2026, 10, 11), Set.of());
+
+            adapter.save(first);
+            adapter.save(second);
+            adapter.save(untouched);
+            adapter.save(foreign);
+
+            int moved = adapter.reassignCategory(
+                    userId, sourceCategory, targetCategory, targetSubcategory
+            );
+
+            assertThat(moved).isEqualTo(2);
+            assertThat(adapter.findByUserIdAndId(userId, first.movementId())
+                    .orElseThrow().catId()).isEqualTo(targetCategory);
+            assertThat(adapter.findByUserIdAndId(userId, second.movementId())
+                    .orElseThrow().subcatId()).isEqualTo(targetSubcategory);
+            assertThat(adapter.findByUserIdAndId(userId, untouched.movementId())
+                    .orElseThrow().subcatId()).isEqualTo(otherSubcategory);
+            assertThat(adapter.findByUserIdAndId(otherUser, foreign.movementId())
+                    .orElseThrow().catId()).isEqualTo(sourceCategory);
+        }
+
+        @Test
+        void cat26_reassigns_only_the_source_subcategory() {
+            UserId userId = UserId.newId();
+            CategoryId category = CategoryId.newId();
+            SubcategoryId sourceSubcategory = SubcategoryId.newId();
+            SubcategoryId siblingSubcategory = SubcategoryId.newId();
+            SubcategoryId targetSubcategory = SubcategoryId.newId();
+
+            Movement first = movement(userId, category, sourceSubcategory,
+                    MovementType.OUTCOME, "One", LocalDate.of(2026, 10, 8), Set.of());
+            Movement second = movement(userId, category, sourceSubcategory,
+                    MovementType.OUTCOME, "Two", LocalDate.of(2026, 10, 9), Set.of());
+            Movement sibling = movement(userId, category, siblingSubcategory,
+                    MovementType.OUTCOME, "Sibling", LocalDate.of(2026, 10, 10), Set.of());
+
+            adapter.save(first);
+            adapter.save(second);
+            adapter.save(sibling);
+
+            int moved = adapter.reassignSubcategory(
+                    userId, category, sourceSubcategory, targetSubcategory
+            );
+
+            assertThat(moved).isEqualTo(2);
+            assertThat(adapter.findByUserIdAndId(userId, first.movementId())
+                    .orElseThrow().subcatId()).isEqualTo(targetSubcategory);
+            assertThat(adapter.findByUserIdAndId(userId, second.movementId())
+                    .orElseThrow().subcatId()).isEqualTo(targetSubcategory);
+            assertThat(adapter.findByUserIdAndId(userId, sibling.movementId())
+                    .orElseThrow().subcatId()).isEqualTo(siblingSubcategory);
+        }
+    }
 }

@@ -132,16 +132,16 @@
 - [x] **Validado** — `cat24_*` (18 tests)
 
 ## CAT25 — Merge a category into another of the same type
-- [ ] Merge command with target category and target subcategory (`application`)
-- [ ] Transactional move of all movements + delete source subcategories and category (`application`)
-- [ ] Same-type, ownership, active-target and self-merge validation (`domain` + `application`)
-- [ ] **Validado** — `cat25_*` (0 tests)
+- [x] Merge command with target category and target subcategory (`application`)
+- [x] Transactional move of all movements + delete source subcategories and category (`application`)
+- [x] Same-type, ownership, active-target and self-merge validation (`domain` + `application`)
+- [x] **Validado** — `cat25_*` (9 tests)
 
 ## CAT26 — Merge a subcategory into another of the same category
-- [ ] Merge command with target subcategory (`application`)
-- [ ] Transactional move of its movements + delete source subcategory (`application`)
-- [ ] Ownership, same-category and self-merge validation (`domain` + `application`)
-- [ ] **Validado** — `cat26_*` (0 tests)
+- [x] Merge command with target subcategory (`application`)
+- [x] Transactional move of its movements + delete source subcategory (`application`)
+- [x] Ownership, same-category and self-merge validation (`domain` + `application`)
+- [x] **Validado** — `cat26_*` (7 tests)
 
 ## CAT27 — Structured rejection when a category or subcategory is in use
 - [ ] `movementCount` and available actions in the `409` body (`infrastructure`)
