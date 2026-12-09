@@ -123,3 +123,32 @@
 - [x] `icon` and `color` in `SubcategoryResult`, never resolved (`application`)
 - [x] `null` preserved in create, list and edit responses (`infrastructure`)
 - [x] **Validado** — `cat23_*` (2 tests)
+
+## CAT24 — Archive and restore categories and subcategories
+- [x] `archived_at` columns on `category` and `subcategory` (`Liquibase` 012)
+- [ ] Archive/unarchive commands and endpoints (`application` + `infrastructure`)
+- [ ] Exclude archived items from new movements; keep them in history (`application`)
+- [ ] `409` when creating a movement on an archived pair (`application` + `infrastructure`)
+- [ ] **Validado** — `cat24_*` (0 tests)
+
+## CAT25 — Merge a category into another of the same type
+- [ ] Merge command with target category and target subcategory (`application`)
+- [ ] Transactional move of all movements + delete source subcategories and category (`application`)
+- [ ] Same-type, ownership, active-target and self-merge validation (`domain` + `application`)
+- [ ] **Validado** — `cat25_*` (0 tests)
+
+## CAT26 — Merge a subcategory into another of the same category
+- [ ] Merge command with target subcategory (`application`)
+- [ ] Transactional move of its movements + delete source subcategory (`application`)
+- [ ] Ownership, same-category and self-merge validation (`domain` + `application`)
+- [ ] **Validado** — `cat26_*` (0 tests)
+
+## CAT27 — Structured rejection when a category or subcategory is in use
+- [ ] `movementCount` and available actions in the `409` body (`infrastructure`)
+- [ ] Apply to category and subcategory delete (`application` + `infrastructure`)
+- [ ] **Validado** — `cat27_*` (0 tests)
+
+## CAT28 — Movement/subcategory integrity in the database
+- [x] Unique `(category_id, id)` on `subcategory` and composite FK from `movement(cat_id, subcat_id)` (`Liquibase` 013)
+- [x] Preconditions reject dangling or mismatched movement/subcategory pairs (`Liquibase` 013)
+- [x] **Validado** — `cat28_*` (2 tests)
