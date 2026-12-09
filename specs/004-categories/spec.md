@@ -56,6 +56,20 @@ subcategories. Everything is scoped to the authenticated user.
   defaults it.
 - **CAT23** — Every subcategory response includes `icon` and `color`; either
   may be `null` and is never substituted by the back-end.
+- **CAT24** — A user can archive a category or subcategory; archived items are
+  excluded from new movements but remain visible in history, and can be
+  restored.
+- **CAT25** — A user can merge a category into another category of the same
+  type: its movements move to a target subcategory, and the source category and
+  its subcategories are deleted.
+- **CAT26** — A user can merge a subcategory into another subcategory of the
+  same category: its movements move and the source subcategory is deleted.
+- **CAT27** — Deleting a category or subcategory that still has movements is
+  rejected with `409`, and the error reports the movement count and the
+  archive/merge alternatives.
+- **CAT28** — The database guarantees that every movement's category and
+  subcategory exist and belong together; deleting a referenced category or
+  subcategory is restricted.
 
 ## API Contract
 
@@ -78,8 +92,14 @@ to every category response and CAT23 to every subcategory response.
 
 | Entity | Fields | Constraints |
 |--------|--------|-------------|
-| `category` | `id`, `user_id`, `name`, `description`, `type`, `icon`, `color` | `id` UUID PK; `user_id` not null; `name` varchar(255) not null; `type` varchar(20) not null; `icon` varchar(48) null; `color` varchar(32) null |
-| `subcategory` | `id`, `name`, `description`, `category_id`, `icon`, `color` | `id` UUID PK; FK to `category`; `name` varchar(255) not null; `icon` varchar(48) null; `color` varchar(32) null |
+| `category` | `id`, `user_id`, `name`, `description`, `type`, `icon`, `color`, `archived_at` | `id` UUID PK; `user_id` not null; `name` varchar(255) not null; `type` varchar(20) not null; `icon` varchar(48) null; `color` varchar(32) null; `archived_at` timestamptz null |
+| `subcategory` | `id`, `name`, `description`, `category_id`, `icon`, `color`, `archived_at` | `id` UUID PK; FK to `category`; `name` varchar(255) not null; `icon` varchar(48) null; `color` varchar(32) null; `archived_at` timestamptz null |
+
+The movement's `(cat_id, subcat_id)` pair has a composite foreign key to
+`subcategory(category_id, id)` with `ON DELETE RESTRICT`. That enforces both
+that the subcategory exists and that it belongs to the chosen category; a
+subcategory referenced by a movement cannot be deleted behind the use case's
+back.
 
 Value objects:
 
@@ -98,7 +118,5 @@ Value objects:
   server-side.
 - Storing icon image assets or uploads.
 - Ordering of the category and subcategory lists; no order is guaranteed.
-- Reassigning movements when a category or subcategory is deleted; deletion is
-  blocked instead (see `OBSERVATIONS.md`).
 - More than two levels of hierarchy.
 - Pagination.
