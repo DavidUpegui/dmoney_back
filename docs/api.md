@@ -133,13 +133,15 @@ more **subcategories**. Category names are unique per user, case-insensitive.
   "description": "Monthly housing costs",
   "type": "OUTCOME",
   "icon": "house",
-  "color": "blue"
+  "color": "blue",
+  "archivedAt": null
 }
 ```
 
 `icon` and `color` are opaque to the back-end: it stores the text the client
 sends and returns it unchanged. It does not validate either against a catalog
 or a palette and supplies no default, so either may be `null`.
+`archivedAt` is `null` while the category is active.
 
 ### Subcategory object
 
@@ -150,12 +152,14 @@ or a palette and supplies no default, so either may be `null`.
   "subcategoryName": "Rent",
   "subcategoryDescription": "Apartment rent",
   "icon": null,
-  "color": null
+  "color": null,
+  "archivedAt": null
 }
 ```
 
 A `null` `icon` or `color` on a subcategory means "inherit from its category".
 The back-end never resolves or copies the inherited value.
+`archivedAt` is `null` while the subcategory is active.
 
 ### Endpoints
 
@@ -170,6 +174,13 @@ The back-end never resolves or copies the inherited value.
 | `GET` | `/api/categories/{categoryId}/subcategories` | — | `200` Subcategory[] | `401`, `404` |
 | `PATCH` | `/api/categories/{categoryId}/subcategories/{subcategoryId}` | `EditSubcategoryRequest` | `200` Subcategory | `400`, `401`, `404`, `409` |
 | `DELETE` | `/api/categories/{categoryId}/subcategories/{subcategoryId}` | — | `204` | `401`, `404`, `409` |
+| `POST` | `/api/categories/{id}/archive` | — | `200` Category | `401`, `404` |
+| `POST` | `/api/categories/{id}/unarchive` | — | `200` Category | `401`, `404` |
+| `POST` | `/api/categories/{categoryId}/subcategories/{subcategoryId}/archive` | — | `200` Subcategory | `401`, `404` |
+| `POST` | `/api/categories/{categoryId}/subcategories/{subcategoryId}/unarchive` | — | `200` Subcategory | `401`, `404` |
+
+Archiving keeps the row and its history. Creating or moving a movement into an
+archived category or subcategory returns `409`.
 
 ### Request bodies
 

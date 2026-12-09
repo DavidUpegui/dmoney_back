@@ -3,6 +3,7 @@ package com.dmoney.dmoney.tracker.domain.category.model;
 
 import lombok.ToString;
 
+import java.time.OffsetDateTime;
 import java.util.Objects;
 
 @ToString
@@ -12,6 +13,7 @@ public class Subcategory {
     private SubcategoryDescription description;
     private CategoryIcon icon;
     private CategoryColor color;
+    private final ArchiveState archiveState;
 
     public Subcategory(SubcategoryId id, SubcategoryName name, SubcategoryDescription description){
         this(id, name, description, null, null);
@@ -24,11 +26,23 @@ public class Subcategory {
             CategoryIcon icon,
             CategoryColor color
     ){
+        this(id, name, description, icon, color, null);
+    }
+
+    public Subcategory(
+            SubcategoryId id,
+            SubcategoryName name,
+            SubcategoryDescription description,
+            CategoryIcon icon,
+            CategoryColor color,
+            OffsetDateTime archivedAt
+    ){
         this.id = Objects.requireNonNull(id);
         this.name = Objects.requireNonNull(name);
         this.description = description;
         this.icon = icon;
         this.color = color;
+        this.archiveState = new ArchiveState(archivedAt);
     }
 
     public void rename(SubcategoryName newName){
@@ -45,6 +59,18 @@ public class Subcategory {
 
     public void changeColor(CategoryColor color) {
         this.color = color;
+    }
+
+    public void archive(OffsetDateTime at) {
+        archiveState.archive(at);
+    }
+
+    public void unarchive() {
+        archiveState.unarchive();
+    }
+
+    public boolean isArchived() {
+        return archiveState.isArchived();
     }
 
     public SubcategoryName name(){
@@ -65,5 +91,9 @@ public class Subcategory {
 
     public CategoryColor color(){
         return color;
+    }
+
+    public OffsetDateTime archivedAt(){
+        return archiveState.value();
     }
 }

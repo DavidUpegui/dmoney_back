@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.OffsetDateTime;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -41,6 +42,9 @@ public class CategoryEntity {
 
     @Column(length = 32)
     private String color;
+
+    @Column(name = "archived_at")
+    private OffsetDateTime archivedAt;
 
     public CategoryEntity(
             UUID id,

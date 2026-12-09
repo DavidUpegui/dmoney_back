@@ -8,6 +8,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.lang.reflect.Constructor;
+import java.time.OffsetDateTime;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -102,6 +103,38 @@ class CategoryMapperTest {
         assertTrue(mappedIds.contains(subId1));
         assertTrue(mappedIds.contains(subId2));
 
+    }
+
+    @Test
+    void cat24_round_trips_archived_at(){
+        OffsetDateTime archivedAt = OffsetDateTime.parse("2026-12-08T10:15:30Z");
+        Subcategory subcategory = new Subcategory(
+                SubcategoryId.newId(),
+                SubcategoryName.from("Groceries"),
+                SubcategoryDescription.from("Groceries"),
+                null,
+                null,
+                archivedAt
+        );
+        Category category = Category.rehydrate(
+                UserId.newId(),
+                CategoryId.newId(),
+                CategoryName.from("Food"),
+                CategoryDescription.from("Food"),
+                Set.of(subcategory),
+                CategoryType.OUTCOME,
+                null,
+                null,
+                archivedAt
+        );
+
+        CategoryEntity entity = CategoryMapper.toEntity(category);
+        Category mapped = CategoryMapper.toDomain(entity);
+
+        assertEquals(archivedAt, entity.getArchivedAt());
+        assertEquals(archivedAt, mapped.archivedAt());
+        assertTrue(mapped.subcategories().iterator().next().isArchived());
+        assertEquals(archivedAt, entity.getSubcategories().iterator().next().getArchivedAt());
     }
 
     @Test

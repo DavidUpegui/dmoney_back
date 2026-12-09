@@ -364,4 +364,49 @@ class CategoryTest {
         assertEquals("green", subcategory.color().value());
     }
 
+    @Test
+    void cat24_archives_and_unarchives_a_subcategory_through_the_aggregate() {
+        Category category = Category.create(
+                UserId.newId(),
+                CategoryName.from("Food"),
+                CategoryDescription.from("Food"),
+                CategoryType.OUTCOME
+        );
+        Subcategory subcategory = category.addSubcategory(
+                SubcategoryName.from("Groceries"),
+                SubcategoryDescription.from("Groceries")
+        );
+
+        category.archiveSubcategory(subcategory.id(), java.time.OffsetDateTime.now());
+
+        assertTrue(category.subcategory(subcategory.id()).isArchived());
+
+        category.unarchiveSubcategory(subcategory.id());
+
+        assertFalse(category.subcategory(subcategory.id()).isArchived());
+    }
+
+    @Test
+    void cat24_archives_and_unarchives() {
+        Category category = Category.create(
+                UserId.newId(),
+                CategoryName.from("Food"),
+                CategoryDescription.from("Food"),
+                CategoryType.OUTCOME
+        );
+
+        assertFalse(category.isArchived());
+        assertNull(category.archivedAt());
+
+        category.archive(java.time.OffsetDateTime.now());
+
+        assertTrue(category.isArchived());
+        assertNotNull(category.archivedAt());
+
+        category.unarchive();
+
+        assertFalse(category.isArchived());
+        assertNull(category.archivedAt());
+    }
+
 }

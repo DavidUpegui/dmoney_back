@@ -5,6 +5,7 @@ import com.dmoney.dmoney.shared.domain.models.UserId;
 import com.dmoney.dmoney.tracker.application.category.commands.AddSubcategoryCommand;
 import com.dmoney.dmoney.tracker.application.category.helpers.CategoryLoader;
 import com.dmoney.dmoney.tracker.application.category.result.SubcategoryResult;
+import com.dmoney.dmoney.shared.domain.exceptions.ResourceArchivedException;
 import com.dmoney.dmoney.shared.domain.exceptions.ResourceNotFoundException;
 import com.dmoney.dmoney.tracker.application.port.AuthenticatedUserProvider;
 import com.dmoney.dmoney.tracker.domain.category.model.Category;
@@ -80,6 +81,25 @@ class AddSubcategoryUseCaseTest {
 
         verify(categoryRepository).save(category);
         assertEquals("new subcategory", result.subcategoryName());
+    }
+
+    @Test
+    void cat24_rejects_adding_a_subcategory_to_an_archived_category(){
+        AddSubcategoryCommand command =
+                new AddSubcategoryCommand(
+                        category.id().value().toString(),
+                        "new subcategory",
+                        "desc",
+                        null,
+                        null
+                );
+        category.archive(java.time.OffsetDateTime.now());
+        when(authProvider.currentUserId()).thenReturn(userId);
+        when(categoryLoader.load(userId, category.id())).thenReturn(category);
+
+        assertThrows(ResourceArchivedException.class, () -> useCase.execute(command));
+
+        verify(categoryRepository, never()).save(category);
     }
 
     @Test

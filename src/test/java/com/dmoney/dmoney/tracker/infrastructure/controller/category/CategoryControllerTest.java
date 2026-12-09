@@ -69,6 +69,12 @@ class CategoryControllerTest {
     @MockBean
     private DeleteSubcategoryUseCase deleteSubcategoryUseCase;
 
+    @MockBean
+    private SetCategoryArchivedUseCase setCategoryArchivedUseCase;
+
+    @MockBean
+    private SetSubcategoryArchivedUseCase setSubcategoryArchivedUseCase;
+
     @Nested
     class CreateCategoryControllerTests {
         @Test
@@ -1151,6 +1157,80 @@ class CategoryControllerTest {
                     .andExpect(status().isOk())
                     .andExpect(content().string(containsString("\"icon\":null")))
                     .andExpect(content().string(containsString("\"color\":null")));
+        }
+    }
+
+    @Nested
+    class ArchiveCategoryControllerTests {
+
+        private final java.time.OffsetDateTime archivedAt =
+                java.time.OffsetDateTime.parse("2026-12-08T10:15:30Z");
+
+        @Test
+        void cat24_archives_a_category() throws Exception {
+            when(setCategoryArchivedUseCase.execute("1", true))
+                    .thenReturn(new CategoryResult(
+                            "1", "Tech", "Tech", "INCOME", null, null, archivedAt));
+
+            mockMvc.perform(post("/api/categories/1/archive"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.archivedAt").value("2026-12-08T10:15:30Z"));
+
+            verify(setCategoryArchivedUseCase).execute("1", true);
+        }
+
+        @Test
+        void cat24_unarchives_a_category() throws Exception {
+            when(setCategoryArchivedUseCase.execute("1", false))
+                    .thenReturn(new CategoryResult(
+                            "1", "Tech", "Tech", "INCOME", null, null, null));
+
+            mockMvc.perform(post("/api/categories/1/unarchive"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("\"archivedAt\":null")));
+
+            verify(setCategoryArchivedUseCase).execute("1", false);
+        }
+
+        @Test
+        void cat24_archives_a_subcategory() throws Exception {
+            when(setSubcategoryArchivedUseCase.execute("1", "2", true))
+                    .thenReturn(new SubcategoryResult(
+                            "1", "2", "Groceries", "Groceries", null, null, archivedAt));
+
+            mockMvc.perform(post("/api/categories/1/subcategories/2/archive"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.archivedAt").value("2026-12-08T10:15:30Z"));
+
+            verify(setSubcategoryArchivedUseCase).execute("1", "2", true);
+        }
+
+        @Test
+        void cat24_unarchives_a_subcategory() throws Exception {
+            when(setSubcategoryArchivedUseCase.execute("1", "2", false))
+                    .thenReturn(new SubcategoryResult(
+                            "1", "2", "Groceries", "Groceries", null, null, null));
+
+            mockMvc.perform(post("/api/categories/1/subcategories/2/unarchive"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("\"archivedAt\":null")));
+
+            verify(setSubcategoryArchivedUseCase).execute("1", "2", false);
+        }
+
+        @Test
+        void cat24_maps_an_archived_resource_to_409() throws Exception {
+            when(addSubcategoryUseCase.execute(any()))
+                    .thenThrow(new com.dmoney.dmoney.shared.domain.exceptions.ResourceArchivedException(
+                            "Category"
+                    ));
+
+            mockMvc.perform(post("/api/categories/1/subcategories")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    { "name": "Groceries" }
+                                    """))
+                    .andExpect(status().isConflict());
         }
     }
 
